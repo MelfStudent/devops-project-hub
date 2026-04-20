@@ -107,3 +107,92 @@ Ce document regroupe les réponses aux exercices de la formation pratique Docker
 **Réponse :**
 1. Utiliser une base plus légère comme `python:3.12-alpine`.
 2. Supprimer les fichiers inutiles (`.pyc`, `__pycache__`) lors du build.
+
+---
+
+## Exercice 6 — Docker Compose : stack multi-services
+
+### 6.5 Démarrage de la stack
+**Question :** Démarrez la stack en arrière-plan avec une seule commande. Quelle est-elle ?  
+**Réponse :** `docker compose up -d`
+
+### 6.6 Interaction avec Redis
+**Question :** Le compteur s'incrémente-t-il ? Que se passe-t-il sur `/reset` ?  
+**Réponse :** Le compteur s'incrémente bien car Flask communique avec Redis. Le `/reset` remet la valeur à zéro dans la base Redis.
+
+### 6.7 Persistance Compose
+**Question :** Après un `down` puis `up`, le compteur repart-il de zéro ?  
+**Réponse :** Non, le compteur ne repart pas de zéro car le volume `redis-data` est stocké sur l'hôte et est remonté dans le nouveau conteneur Redis.
+
+### 6.8 Logs en temps réel
+**Question :** Quelle commande affiche les logs en temps réel de tous les services de la stack ?  
+**Réponse :** `docker compose logs -f`
+
+### 6.9 Shell interactif via Compose
+**Question :** Quelle commande permet d'entrer dans le conteneur web pour y ouvrir un shell interactif via Compose ?  
+**Réponse :** `docker compose exec web sh`
+
+### 6.10 Nettoyage complet
+**Question :** Quelle commande arrête et supprime les conteneurs, réseaux et volumes de la stack ?  
+**Réponse :** `docker compose down -v`
+
+---
+
+## Exercice 7 — Variables d'environnement et configuration
+
+### 7.2 Sécurité Git
+**Question :** Pourquoi est-il primordial d'exclure le `.env` via `.gitignore` ?  
+**Réponse :** Pour éviter de pousser des secrets (mots de passe, clés API) sur un dépôt Git, protégeant ainsi le projet contre les fuites de données.
+
+### 7.3 Modèle d'environnement
+**Question :** Quel est le rôle du fichier `.env.example` ?  
+**Réponse :** Il sert de modèle aux autres développeurs en indiquant les variables nécessaires sans révéler les vraies valeurs sensibles.
+
+### 7.6 Débogage Compose
+**Question :** Quelle commande permet d'afficher le fichier Compose après interpolation des variables ?  
+**Réponse :** `docker compose config`
+
+### 7.7 Surcharge Shell
+**Question :** Sur quel port Nginx sera-t-il accessible si on surcharge `APP_PORT=9999` ?  
+**Réponse :** Le port **9999**. La variable passée en ligne de commande écrase celle du fichier `.env`.
+
+### 7.8 Priorité des variables
+**Question :** Quelle est la priorité entre Shell, `.env`, et `compose.yaml` ?  
+**Réponse :** 
+1. **Le Shell** (Priorité maximale)
+2. Le fichier **.env**
+3. Le fichier **compose.yaml**
+
+### 7.9 Secrets en production
+**Question :** Citez deux méthodes plus sécurisées que les variables d'environnement en clair pour PostgreSQL.  
+**Réponse :**
+1. **Docker Secrets** : Utiliser `docker stack deploy` ou des fichiers secrets montés.
+2. **Fichiers de secrets (_FILE)** : Utiliser `POSTGRES_PASSWORD_FILE` qui pointe vers un fichier contenant le mot de passe.
+
+---
+
+## Exercice 8 — Optimisation d'image avancée
+
+### 8.1 Analyse naïve
+**Question :** Notez la taille de l'image `app-naive:v1`.  
+**Réponse :** L’image fait **1.62 GB** (Disk Usage) et **416 MB** (Content Size).
+
+### 8.2 Dockerignore
+**Question :** Pourquoi exclure `tests/` du contexte de build de production ?  
+**Réponse :** Pour alléger l'image finale et renforcer la sécurité en évitant d'embarquer du code ou des outils inutiles à la production.
+
+### 8.4 Gain d'optimisation
+**Question :** Quel est le gain entre l'image naïve et l'image optimisée ?  
+**Réponse :** 
+- Taille Naïve : **416 MB**
+- Taille Optimisée : **44.8 MB**
+- **Gain** : Environ 371.2 Mo (l'image est 10x plus légère).
+
+### 8.6 Risque du mode Root
+**Question :** Pourquoi faire tourner un conteneur en root est un risque ?  
+**Réponse :** Si l'application est compromise, les privilèges root pourraient permettre à un attaquant de sortir du conteneur pour prendre le contrôle de la machine hôte.
+
+### 8.7 Listing par taille
+**Question :** Quelle commande liste les images locales triées du plus lourd au plus léger ?  
+**Réponse :** `docker images --format "{{.Size}}\t{{.Repository}}" | sort -h -r`
+
